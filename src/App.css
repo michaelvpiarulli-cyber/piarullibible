@@ -7567,6 +7567,10 @@ html.reading-immersive-open .study-overlay.reading-immersive {
 /* ---------- phone: study scan, taps, and iOS form zoom ---------- */
 
 @media (max-width: 767px) {
+  html {
+    scroll-padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 24px);
+  }
+
   .app-bar,
   .lifegroup-jump {
     background: var(--bg);
@@ -7635,8 +7639,31 @@ html.reading-immersive-open .study-overlay.reading-immersive {
 
   .lifegroup-jump .chip {
     flex-shrink: 0;
-    min-height: 40px;
+    min-height: 44px;
     padding: 8px 12px;
+  }
+
+  .lifegroup-jump::after {
+    content: '';
+    flex: 0 0 20px;
+  }
+
+  .lifegroup-jump {
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  .app-body {
+    padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 36px);
+  }
+
+  html.keyboard-open .app-nav {
+    transform: translateY(110%);
+    pointer-events: none;
+  }
+
+  html.keyboard-open .app-body {
+    padding-bottom: calc(var(--keyboard-inset, 0px) + 28px);
   }
 
   .lifegroup-anchor {
@@ -7669,5 +7696,30 @@ html.reading-immersive-open .study-overlay.reading-immersive {
 
   .lifegroup-ref-btn {
     min-height: 44px;
+  }
+}
+
+/* iPhone keeps :hover after a tap. Only paint hover when a pointer can hover. */
+@media (hover: none) {
+  .chip:hover:not(.active) {
+    border-color: var(--border);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    box-shadow: none;
+    color: var(--text);
+  }
+
+  .nav-tab:hover:not(.active) {
+    color: var(--text-dim);
+    background: none;
+  }
+
+  .theme-toggle:hover {
+    background: transparent;
+    color: var(--text-dim);
+  }
+
+  .account-signin:hover {
+    background: var(--surface);
+    border-color: var(--border);
   }
 }

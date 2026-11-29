@@ -162,6 +162,10 @@ body {
   height: 100%;
 }
 
+html {
+  background-color: var(--bg);
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -193,6 +197,18 @@ body::before {
 :root[data-theme='dark'] body::before {
   opacity: 0.04;
   mix-blend-mode: soft-light;
+}
+
+/* iOS Safari paints background-attachment:fixed poorly and a fixed
+   full-screen grain layer flickers while the page rubber-bands. */
+@media (max-width: 767px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  body::before {
+    display: none;
+  }
 }
 
 ::selection {

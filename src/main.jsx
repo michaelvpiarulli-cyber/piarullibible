@@ -10,6 +10,9 @@ import '@fontsource/source-serif-4/700.css'
 import './index.css'
 import App from './App.jsx'
 import { DataProvider } from './context/DataProvider.jsx'
+import { installSafariViewport } from './lib/safariViewport.js'
+
+installSafariViewport()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
