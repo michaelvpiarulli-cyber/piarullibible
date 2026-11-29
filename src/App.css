@@ -3407,9 +3407,9 @@
 /* Eight tabs on a phone bar — shorter labels + tighter type so nothing clips. */
 @media (max-width: 767px) {
   .nav-tab {
-    font-size: 0.58rem;
+    font-size: 0.75rem;
     gap: 2px;
-    padding: 0 1px;
+    padding: 0 2px;
   }
 
   .nav-tab svg {
@@ -4943,6 +4943,12 @@ html.reading-immersive-open .study-overlay.reading-immersive {
     flex-shrink: 0;
   }
 
+  /* Primary switches (Reading plan, series) should wrap instead of clipping. */
+  .section-switch:not(.lifegroup-weeks) {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
   .app-main {
     padding-left: 16px;
     padding-right: 16px;
@@ -4960,12 +4966,12 @@ html.reading-immersive-open .study-overlay.reading-immersive {
 
 @media (max-width: 380px) {
   .nav-tab {
-    font-size: 0.55rem;
+    font-size: 0.72rem;
   }
 
   .nav-tab svg {
-    width: 19px;
-    height: 19px;
+    width: 22px;
+    height: 22px;
   }
 }
 
@@ -7545,5 +7551,123 @@ html.reading-immersive-open .study-overlay.reading-immersive {
 
   .prayer-req-item-foot {
     align-items: flex-start;
+  }
+}
+
+.lifegroup-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lifegroup-jump .chip {
+  min-height: 36px;
+}
+
+/* ---------- phone: study scan, taps, and iOS form zoom ---------- */
+
+@media (max-width: 767px) {
+  .app-bar,
+  .lifegroup-jump {
+    background: var(--bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .app-nav {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .app-main {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  .theme-toggle,
+  .account-signin,
+  .account-avatar {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .lifegroup-notes,
+  .group-form input,
+  .account-form input,
+  .read-search input,
+  .preg-setup-field input,
+  .note-editor textarea,
+  .journal-compose textarea,
+  .examen-card textarea,
+  .sermon-form input,
+  .sermon-form textarea,
+  .prayer-req-input,
+  .prayer-req-notes {
+    font-size: 16px;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    scroll-margin-bottom: 35vh;
+  }
+
+  .lifegroup-jump {
+    position: sticky;
+    top: var(--app-bar-h, 76px);
+    z-index: 9;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0 0 2px;
+    padding: 8px 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    background: var(--bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  }
+
+  .lifegroup-jump::-webkit-scrollbar {
+    display: none;
+  }
+
+  .lifegroup-jump .chip {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  .lifegroup-anchor {
+    scroll-margin-top: calc(var(--app-bar-h, 76px) + 56px);
+  }
+
+  .lifegroup-about summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-right: 8px;
+  }
+
+  .lifegroup-about summary::after {
+    content: '+';
+    margin-left: auto;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .lifegroup-about[open] summary::after {
+    content: '−';
+  }
+
+  .lifegroup-weeks {
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  .lifegroup-ref-btn {
+    min-height: 44px;
   }
 }

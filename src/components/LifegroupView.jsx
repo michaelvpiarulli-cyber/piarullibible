@@ -124,6 +124,7 @@ function SectionSwitch({ section, onChange }) {
 export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 }) {
   const userPicked = useRef(false);
   const currentChipRef = useRef(null);
+  const jumpRef = useRef(null);
   const [section, setSection] = useState(initialSection);
   const [studyId, setStudyId] = useState(() => studyIdForSeries('Romans'));
   const [openId, setOpenId] = useState(null);
@@ -161,10 +162,34 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
   }, [studyId, study]);
 
   useEffect(() => {
-    // Chapter 1 already sits next to Intro. Only slide later weeks into view.
+    // Chapter 1 already sits at the start of the row. Only slide later weeks into view.
     if (!romansWeek.chapter || romansWeek.chapter <= 1) return;
     currentChipRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [study?.series, romansWeek.chapter]);
+
+  useEffect(() => {
+    const bar = document.querySelector('.app-bar');
+    if (!bar) return undefined;
+    const apply = () => {
+      const h = Math.ceil(bar.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--app-bar-h', `${h}px`);
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(bar);
+    window.addEventListener('resize', apply);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', apply);
+    };
+  }, []);
+
+  const scrollToStudySection = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.tagName === 'DETAILS') el.open = true;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   useEffect(() => {
     localStorage.setItem(SECTION_KEY, section);
@@ -312,7 +337,27 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
       </header>
 
       {study.series === 'Romans' && (
-        <details key={study.id} className="lifegroup-card lifegroup-about" open={study.chapter === 1}>
+        <nav className="lifegroup-jump" ref={jumpRef} aria-label="On this page">
+          {[
+            { id: 'lg-about', label: 'About' },
+            study.context?.length ? { id: 'lg-context', label: 'Context' } : null,
+            study.flow?.length ? { id: 'lg-flow', label: 'Flow' } : null,
+            { id: 'lg-verses', label: 'Verses' },
+            study.words?.length ? { id: 'lg-words', label: 'Words' } : null,
+            study.questions?.length ? { id: 'lg-questions', label: 'Questions' } : null,
+            study.closingPrayer ? { id: 'lg-prayer', label: 'Prayer' } : null,
+          ]
+            .filter(Boolean)
+            .map((item) => (
+              <button key={item.id} type="button" className="chip" onClick={() => scrollToStudySection(item.id)}>
+                {item.label}
+              </button>
+            ))}
+        </nav>
+      )}
+
+      {study.series === 'Romans' && (
+        <details id="lg-about" key={study.id} className="lifegroup-card lifegroup-about lifegroup-anchor">
           <summary>{ROMANS_ABOUT.title}</summary>
           {ROMANS_ABOUT.paragraphs.map((paragraph) => (
             <p key={paragraph.slice(0, 48)} className="lifegroup-card-body">
@@ -323,7 +368,7 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
       )}
 
       {study.context?.length > 0 && (
-        <section className="lifegroup-card">
+        <section id="lg-context" className="lifegroup-card lifegroup-anchor">
           <h3 className="lifegroup-card-title">Where this chapter sits</h3>
           {study.context.map((paragraph) => (
             <p key={paragraph.slice(0, 48)} className="lifegroup-card-body">
@@ -334,7 +379,7 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
       )}
 
       {study.flow?.length > 0 && (
-        <section className="lifegroup-card">
+        <section id="lg-flow" className="lifegroup-card lifegroup-anchor">
           <h3 className="lifegroup-card-title">How the chapter moves</h3>
           <ol className="lifegroup-outline">
             {study.flow.map((step) => (
@@ -351,7 +396,7 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
         </section>
       )}
 
-      <section className="lifegroup-card">
+      <section id="lg-verses" className="lifegroup-card lifegroup-anchor">
         <h3 className="lifegroup-card-title">Scripture to open</h3>
         <ul className="lifegroup-refs">
           {study.scriptureFocus.map((s) => {
@@ -385,7 +430,7 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
       </section>
 
       {study.words?.length > 0 && (
-        <section className="lifegroup-card">
+        <section id="lg-words" className="lifegroup-card lifegroup-anchor">
           <h3 className="lifegroup-card-title">Words to notice</h3>
           <dl className="lifegroup-words">
             {study.words.map((word) => (
@@ -424,7 +469,7 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
       )}
 
       {study.questions?.length > 0 && (
-      <ol className="lifegroup-questions">
+      <ol id="lg-questions" className="lifegroup-questions lifegroup-anchor">
         {study.questions.map((q, i) => {
           const open = openId === q.id;
           return (
@@ -470,7 +515,7 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
       )}
 
       {study.closingPrayer && (
-        <section className="lifegroup-card closing">
+        <section id="lg-prayer" className="lifegroup-card closing lifegroup-anchor">
           <h3 className="lifegroup-card-title">Closing prayer</h3>
           <p className="lifegroup-prayer">{study.closingPrayer}</p>
         </section>
