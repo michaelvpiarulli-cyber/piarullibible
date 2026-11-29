@@ -668,9 +668,11 @@ export function listSeries() {
   return seen;
 }
 
-/** Studies in chapter order. Pass a series to stay inside one life group. */
+/** Chapter studies in order. Introduction pages stay out of the number row. */
 export function getStudiesInOrder(series) {
-  const list = series ? LIFEGROUP_STUDIES.filter((s) => s.series === series) : LIFEGROUP_STUDIES;
+  const list = (series ? LIFEGROUP_STUDIES.filter((s) => s.series === series) : LIFEGROUP_STUDIES).filter(
+    (s) => !s.intro
+  );
   return [...list].sort((a, b) => a.chapter - b.chapter);
 }
 
@@ -691,4 +693,5 @@ export function getCurrentStudy(date = new Date()) {
   );
 }
 
-export { describeRomansWeek, romansChapterWindow } from './lifegroupRomans';
+export { describeRomansWeek, romansChapterWindow, guzikRomansChapterUrl } from './lifegroupRomans';
+export { ROMANS_ABOUT } from './romansStudyNotes';

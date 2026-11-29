@@ -1,3 +1,5 @@
+import { ROMANS_CHAPTER_NOTES } from './romansStudyNotes';
+
 /**
  * Romans life group: one chapter a week.
  *
@@ -11,6 +13,11 @@ export const ROMANS_LIFEGROUP_SERIES = 'Romans';
 export const ROMANS_LIFEGROUP_START = '2026-11-29';
 export const ROMANS_LIFEGROUP_TZ = 'America/Los_Angeles';
 export const ROMANS_LIFEGROUP_CHAPTERS = 16;
+/** Enduring Word commentary for one Romans chapter. Chapters 1 through 16 are published. */
+export function guzikRomansChapterUrl(chapter) {
+  const n = Math.min(ROMANS_LIFEGROUP_CHAPTERS, Math.max(1, Number(chapter) || 1));
+  return `https://enduringword.com/bible-commentary/romans-${n}/`;
+}
 
 export function civilDateInTimeZone(date, timeZone = ROMANS_LIFEGROUP_TZ) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -734,22 +741,35 @@ const CHAPTERS = [
 ];
 
 export function buildRomansLifegroupStudies() {
-  return CHAPTERS.map((entry) => ({
-    id: `romans-${entry.chapter}`,
-    series: ROMANS_LIFEGROUP_SERIES,
-    chapter: entry.chapter,
-    title: entry.title,
-    author: 'Paul',
-    guideLabel: 'One chapter a week',
-    blurb: entry.blurb,
-    scriptureFocus: entry.scriptureFocus,
-    bigIdea: entry.bigIdea,
-    icebreaker: entry.icebreaker,
-    questions: entry.questions.map((q, i) => ({
-      id: `q${i + 1}`,
-      prompt: q.prompt,
-      followUp: q.followUp,
-    })),
-    closingPrayer: entry.closingPrayer,
-  }));
+  return CHAPTERS.map((entry) => {
+    const notes = ROMANS_CHAPTER_NOTES[entry.chapter] || {};
+    const scriptureFocus = entry.scriptureFocus.map((item) => ({
+      ...item,
+      note: notes.scriptureNotes?.[item.ref] || item.note,
+    }));
+    if (notes.extraScripture) scriptureFocus.push(...notes.extraScripture);
+    const questions = [...entry.questions, ...(notes.extraQuestions || [])];
+    return {
+      id: `romans-${entry.chapter}`,
+      series: ROMANS_LIFEGROUP_SERIES,
+      chapter: entry.chapter,
+      title: entry.title,
+      author: 'Paul',
+      guideLabel: 'One chapter a week',
+      blurb: entry.blurb,
+      context: notes.context || null,
+      flow: notes.flow || null,
+      words: notes.words || null,
+      scriptureFocus,
+      bigIdea: entry.bigIdea,
+      icebreaker: entry.icebreaker,
+      questions: questions.map((q, i) => ({
+        id: `q${i + 1}`,
+        prompt: q.prompt,
+        followUp: q.followUp,
+      })),
+      closingPrayer: entry.closingPrayer,
+    };
+  });
 }
+

@@ -6,6 +6,8 @@ import {
   listSeries,
   describeRomansWeek,
   romansChapterWindow,
+  guzikRomansChapterUrl,
+  ROMANS_ABOUT,
 } from '../data/lifegroupStudies';
 import { parsePassage } from '../data/bookRefs';
 import PrayerRequestsPanel from './PrayerRequestsPanel';
@@ -159,6 +161,8 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
   }, [studyId, study]);
 
   useEffect(() => {
+    // Chapter 1 already sits next to Intro. Only slide later weeks into view.
+    if (!romansWeek.chapter || romansWeek.chapter <= 1) return;
     currentChipRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [study?.series, romansWeek.chapter]);
 
@@ -217,6 +221,13 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
     }
   }
   const weekSpan = study.series === 'Romans' ? romansChapterWindow(study.chapter).label : null;
+  const guzikChapter = study.chapter;
+  const guzikHref =
+    study.series === 'Romans' && guzikChapter ? guzikRomansChapterUrl(guzikChapter) : null;
+  const guzikLabel =
+    guzikChapter === romansWeek.chapter
+      ? "Read Guzik on this week's chapter"
+      : `Read Guzik on Romans ${guzikChapter}`;
 
   const setAnswer = (questionId, value) => {
     setNotes((prev) => ({
@@ -300,10 +311,45 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
         <p className="lifegroup-author">{study.guideLabel || `Discussion guide · ${study.author}`}</p>
       </header>
 
-      <section className="lifegroup-card">
-        <h3 className="lifegroup-card-title">Big idea</h3>
-        <p className="lifegroup-card-body">{study.bigIdea}</p>
-      </section>
+      {study.series === 'Romans' && (
+        <details key={study.id} className="lifegroup-card lifegroup-about" open={study.chapter === 1}>
+          <summary>{ROMANS_ABOUT.title}</summary>
+          {ROMANS_ABOUT.paragraphs.map((paragraph) => (
+            <p key={paragraph.slice(0, 48)} className="lifegroup-card-body">
+              {paragraph}
+            </p>
+          ))}
+        </details>
+      )}
+
+      {study.context?.length > 0 && (
+        <section className="lifegroup-card">
+          <h3 className="lifegroup-card-title">Where this chapter sits</h3>
+          {study.context.map((paragraph) => (
+            <p key={paragraph.slice(0, 48)} className="lifegroup-card-body">
+              {paragraph}
+            </p>
+          ))}
+        </section>
+      )}
+
+      {study.flow?.length > 0 && (
+        <section className="lifegroup-card">
+          <h3 className="lifegroup-card-title">How the chapter moves</h3>
+          <ol className="lifegroup-outline">
+            {study.flow.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {study.bigIdea && (
+        <section className="lifegroup-card">
+          <h3 className="lifegroup-card-title">Big idea</h3>
+          <p className="lifegroup-card-body">{study.bigIdea}</p>
+        </section>
+      )}
 
       <section className="lifegroup-card">
         <h3 className="lifegroup-card-title">Scripture to open</h3>
@@ -338,11 +384,46 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
         </ul>
       </section>
 
-      <section className="lifegroup-card icebreaker">
-        <h3 className="lifegroup-card-title">Icebreaker</h3>
-        <p className="lifegroup-card-body">{study.icebreaker}</p>
-      </section>
+      {study.words?.length > 0 && (
+        <section className="lifegroup-card">
+          <h3 className="lifegroup-card-title">Words to notice</h3>
+          <dl className="lifegroup-words">
+            {study.words.map((word) => (
+              <div key={word.term}>
+                <dt>{word.term}</dt>
+                <dd>{word.meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
+      {study.sections?.map((sectionBlock) => (
+        <section key={sectionBlock.title} className="lifegroup-card">
+          <h3 className="lifegroup-card-title">{sectionBlock.title}</h3>
+          {sectionBlock.paragraphs?.map((paragraph) => (
+            <p key={paragraph} className="lifegroup-card-body">
+              {paragraph}
+            </p>
+          ))}
+          {sectionBlock.items?.length > 0 && (
+            <ul className="lifegroup-outline">
+              {sectionBlock.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+
+      {study.icebreaker && (
+        <section className="lifegroup-card icebreaker">
+          <h3 className="lifegroup-card-title">Icebreaker</h3>
+          <p className="lifegroup-card-body">{study.icebreaker}</p>
+        </section>
+      )}
+
+      {study.questions?.length > 0 && (
       <ol className="lifegroup-questions">
         {study.questions.map((q, i) => {
           const open = openId === q.id;
@@ -386,11 +467,25 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
           );
         })}
       </ol>
+      )}
 
-      <section className="lifegroup-card closing">
-        <h3 className="lifegroup-card-title">Closing prayer</h3>
-        <p className="lifegroup-prayer">{study.closingPrayer}</p>
-      </section>
+      {study.closingPrayer && (
+        <section className="lifegroup-card closing">
+          <h3 className="lifegroup-card-title">Closing prayer</h3>
+          <p className="lifegroup-prayer">{study.closingPrayer}</p>
+        </section>
+      )}
+
+      {study.series === 'Romans' && guzikHref && (
+        <section className="lifegroup-card lifegroup-source">
+          <p className="lifegroup-credit">
+            These notes draw on David Guzik’s Enduring Word commentary. They are written for this group and are not his text.
+          </p>
+          <a className="lifegroup-external" href={guzikHref} target="_blank" rel="noreferrer">
+            {guzikLabel}
+          </a>
+        </section>
+      )}
     </div>
   );
 }
