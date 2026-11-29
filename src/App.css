@@ -6920,6 +6920,17 @@ html.reading-immersive-open .study-overlay.reading-immersive {
   color: var(--text-dim);
 }
 
+.lifegroup-series {
+  flex-wrap: wrap;
+}
+
+.lifegroup-week-span {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
 .lifegroup-weeks {
   margin-bottom: 0;
   flex-wrap: nowrap;

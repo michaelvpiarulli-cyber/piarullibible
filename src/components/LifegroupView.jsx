@@ -1,16 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  LIFEGROUP_STUDIES,
   getStudiesInOrder,
   getStudyById,
   getCurrentStudy,
+  listSeries,
+  describeRomansWeek,
+  romansChapterWindow,
 } from '../data/lifegroupStudies';
 import { parsePassage } from '../data/bookRefs';
 import PrayerRequestsPanel from './PrayerRequestsPanel';
 import GroupView from './GroupView';
 
 const NOTES_KEY = 'bible-plan-lifegroup-notes';
+// Older builds stored the last opened guide here. Read it for Epic of Eden.
+// Do not write it, so a visit to Romans does not erase that choice.
 const STUDY_KEY = 'bible-plan-lifegroup-study';
+const SERIES_STUDY_KEY = 'bible-plan-lifegroup-series-study';
 const SECTION_KEY = 'bible-plan-lifegroup-section';
 
 const SECTIONS = [
@@ -28,14 +33,43 @@ function loadNotes() {
   }
 }
 
-function initialStudyId() {
+function loadSeriesStudy() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SERIES_STUDY_KEY) || '{}');
+    return raw && typeof raw === 'object' ? raw : {};
+  } catch {
+    return {};
+  }
+}
+
+function legacyStudyIdFor(series) {
   try {
     const saved = localStorage.getItem(STUDY_KEY);
-    if (saved && getStudyById(saved)) return saved;
+    const study = saved && getStudyById(saved);
+    if (study?.series === series) return study.id;
   } catch {
     /* ignore */
   }
-  return getCurrentStudy()?.id || LIFEGROUP_STUDIES[0]?.id || null;
+  return null;
+}
+
+/**
+ * Romans opens on this week's chapter. A saved later chapter (someone reading
+ * ahead) is kept. Earlier chapters advance with the week. Other series keep
+ * the last pick, including the pre-Romans choice, without rewriting it.
+ */
+function studyIdForSeries(series, map = loadSeriesStudy()) {
+  if (series === 'Romans') {
+    const current = getCurrentStudy();
+    const picked = map[series] ? getStudyById(map[series]) : null;
+    if (picked?.series === 'Romans' && current && picked.chapter > current.chapter) {
+      return picked.id;
+    }
+    return current?.id || getStudiesInOrder('Romans')[0]?.id || null;
+  }
+  const picked = map[series] ? getStudyById(map[series]) : null;
+  if (picked?.series === series) return picked.id;
+  return legacyStudyIdFor(series) || getStudiesInOrder(series)[0]?.id || null;
 }
 
 /** Turn a study ref into a Read jump target (multi-chapter ranges expanded). */
@@ -86,22 +120,47 @@ function SectionSwitch({ section, onChange }) {
  * Life group home — reading plans, prayer requests, and groups.
  */
 export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 }) {
+  const userPicked = useRef(false);
+  const currentChipRef = useRef(null);
   const [section, setSection] = useState(initialSection);
-  const [studyId, setStudyId] = useState(initialStudyId);
+  const [studyId, setStudyId] = useState(() => studyIdForSeries('Romans'));
   const [openId, setOpenId] = useState(null);
   const [notes, setNotes] = useState(loadNotes);
 
   const study = useMemo(() => getStudyById(studyId), [studyId]);
-  const current = getCurrentStudy();
-  const studiesOrdered = useMemo(() => getStudiesInOrder(), []);
+  const romansWeek = describeRomansWeek();
+  const seriesList = useMemo(() => listSeries(), []);
+  const studiesOrdered = useMemo(() => getStudiesInOrder(study?.series), [study?.series]);
+
+  const selectSeries = (name) => {
+    if (!name || name === study?.series) return;
+    userPicked.current = true;
+    setStudyId(studyIdForSeries(name));
+  };
+
+  const selectStudy = (id) => {
+    userPicked.current = true;
+    setStudyId(id);
+  };
 
   useEffect(() => {
     localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
   }, [notes]);
 
   useEffect(() => {
-    if (studyId) localStorage.setItem(STUDY_KEY, studyId);
-  }, [studyId]);
+    if (!userPicked.current || !study?.series || !studyId) return;
+    try {
+      const map = loadSeriesStudy();
+      map[study.series] = studyId;
+      localStorage.setItem(SERIES_STUDY_KEY, JSON.stringify(map));
+    } catch {
+      /* ignore */
+    }
+  }, [studyId, study]);
+
+  useEffect(() => {
+    currentChipRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [study?.series, romansWeek.chapter]);
 
   useEffect(() => {
     localStorage.setItem(SECTION_KEY, section);
@@ -143,14 +202,21 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
   }
 
   const studyNotes = notes[study.id] || {};
-  const isThisWeek = study.id === current?.id;
-  const weekLabel = isThisWeek
-    ? 'This week'
-    : current && study.chapter < current.chapter
-      ? 'Earlier'
-      : current && study.chapter > current.chapter
-        ? 'Upcoming'
-        : 'Study';
+  let weekLabel = 'Study';
+  if (study.series === 'Romans') {
+    if (study.chapter === romansWeek.chapter) {
+      weekLabel = romansWeek.displayAsCurrent
+        ? 'This week'
+        : romansWeek.status === 'after'
+          ? 'Last chapter'
+          : 'First chapter';
+    } else if (study.chapter < romansWeek.chapter) {
+      weekLabel = 'Earlier';
+    } else {
+      weekLabel = 'Upcoming';
+    }
+  }
+  const weekSpan = study.series === 'Romans' ? romansChapterWindow(study.chapter).label : null;
 
   const setAnswer = (questionId, value) => {
     setNotes((prev) => ({
@@ -171,9 +237,32 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
     <div className="lifegroup-view">
       <SectionSwitch section={section} onChange={setSection} />
 
+      {seriesList.length > 1 && (
+        <div className="lifegroup-week-bar">
+          <p className="lifegroup-week-label">Series</p>
+          <div className="filter-row section-switch lifegroup-series" role="tablist" aria-label="Life group series">
+            {seriesList.map((name) => (
+              <button
+                key={name}
+                type="button"
+                role="tab"
+                aria-selected={study.series === name}
+                className={`chip${study.series === name ? ' active' : ''}`}
+                onClick={() => selectSeries(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {studiesOrdered.length > 1 && (
         <div className="lifegroup-week-bar">
-          <p className="lifegroup-week-label">{study.series} · Chapters</p>
+          <p className="lifegroup-week-label">
+            {study.series}
+            {study.series === 'Romans' ? ' · One chapter a week' : ' · Chapters'}
+          </p>
           <div
             className="filter-row section-switch lifegroup-weeks"
             role="tablist"
@@ -181,15 +270,17 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
           >
             {studiesOrdered.map((s) => {
               const active = studyId === s.id;
-              const thisWeek = s.id === current?.id;
+              const isCurrentChapter = s.series === 'Romans' && s.chapter === romansWeek.chapter;
+              const thisWeek = isCurrentChapter && romansWeek.displayAsCurrent;
               return (
                 <button
                   key={s.id}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  className={`chip${active ? ' active' : ''}${thisWeek ? ' this-week' : ''}`}
-                  onClick={() => setStudyId(s.id)}
+                  ref={isCurrentChapter ? currentChipRef : undefined}
+                  className={`chip${active ? ' active' : ''}${isCurrentChapter ? ' this-week' : ''}`}
+                  onClick={() => selectStudy(s.id)}
                 >
                   {thisWeek ? `This week · ${s.chapter}` : `${s.chapter}`}
                 </button>
@@ -204,8 +295,9 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
           {weekLabel} · {study.series} · Chapter {study.chapter}
         </span>
         <h2>{study.title}</h2>
+        {weekSpan && <p className="lifegroup-week-span">{weekSpan}</p>}
         <p className="lifegroup-blurb">{study.blurb}</p>
-        <p className="lifegroup-author">Discussion guide · {study.author}</p>
+        <p className="lifegroup-author">{study.guideLabel || `Discussion guide · ${study.author}`}</p>
       </header>
 
       <section className="lifegroup-card">

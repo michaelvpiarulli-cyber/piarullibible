@@ -1,12 +1,16 @@
 /**
- * Life group reading plans — open questions for shared study nights.
- * Not scored quizzes; meant to be read aloud and talked through together.
+ * Life group reading plans. Open questions for shared study nights.
+ * Not scored quizzes. Meant to be read aloud and talked through together.
  *
- * Full *Epic of Eden* series (Sandra L. Richter). Mark one study with
- * `current: true` for “this week”; home opens there by default.
+ * The current series is Romans, one chapter a week, beginning the week of
+ * Sunday, November 29, 2026 (America/Los_Angeles). Epic of Eden stays in
+ * the list so earlier guides and any notes saved on this phone remain.
  */
 
+import { buildRomansLifegroupStudies, describeRomansWeek } from './lifegroupRomans';
+
 export const LIFEGROUP_STUDIES = [
+  ...buildRomansLifegroupStudies(),
   {
     id: 'epic-of-eden-ch1',
     series: 'Epic of Eden',
@@ -371,7 +375,6 @@ export const LIFEGROUP_STUDIES = [
     chapter: 6,
     title: 'Noah and Abraham',
     author: 'Sandra L. Richter',
-    current: true,
     blurb:
       'The rescue plan begins in earnest: God reboots a corrupt world through Noah, then names a people, a place, and his presence through Abraham.',
     scriptureFocus: [
@@ -656,20 +659,36 @@ export const LIFEGROUP_STUDIES = [
   },
 ];
 
-/** Studies in chapter order for browsing the full book. */
-export function getStudiesInOrder() {
-  return [...LIFEGROUP_STUDIES].sort((a, b) => a.chapter - b.chapter);
+/** Series names in display order. Romans is the current life group. */
+export function listSeries() {
+  const seen = [];
+  for (const study of LIFEGROUP_STUDIES) {
+    if (!seen.includes(study.series)) seen.push(study.series);
+  }
+  return seen;
+}
+
+/** Studies in chapter order. Pass a series to stay inside one life group. */
+export function getStudiesInOrder(series) {
+  const list = series ? LIFEGROUP_STUDIES.filter((s) => s.series === series) : LIFEGROUP_STUDIES;
+  return [...list].sort((a, b) => a.chapter - b.chapter);
 }
 
 export function getStudyById(id) {
   return LIFEGROUP_STUDIES.find((s) => s.id === id) || null;
 }
 
-/** The guide marked current, else the highest chapter. */
-export function getCurrentStudy() {
+/**
+ * This week's Romans chapter in America/Los_Angeles.
+ * A study can still set `current: true` as a fallback.
+ */
+export function getCurrentStudy(date = new Date()) {
+  const { chapter } = describeRomansWeek(date);
   return (
+    getStudyById(`romans-${chapter}`) ||
     LIFEGROUP_STUDIES.find((s) => s.current) ||
-    getStudiesInOrder()[getStudiesInOrder().length - 1] ||
     null
   );
 }
+
+export { describeRomansWeek, romansChapterWindow } from './lifegroupRomans';
