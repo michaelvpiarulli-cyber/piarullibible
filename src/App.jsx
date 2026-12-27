@@ -23,6 +23,7 @@ const LifegroupView = lazy(() => import('./components/LifegroupView'));
 import VerseActionSheet from './components/VerseActionSheet';
 const SettingsView = lazy(() => import('./components/SettingsView'));
 import ThemeToggle from './components/ThemeToggle';
+import TranslationPicker from './components/TranslationPicker';
 import PregnancySetup from './components/PregnancySetup';
 import { computeStreak } from './data/streaks';
 
@@ -176,6 +177,8 @@ function App() {
               <button type="button" className="theme-toggle" aria-label="Settings" onClick={() => setTab('settings')} title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--bg)"/><circle cx="15" cy="17" r="3" fill="var(--bg)"/></svg></button>
             </div>
           </header>
+
+          {(tab === 'today' || tab === 'read') && <div className="app-translation-bar"><TranslationPicker /></div>}
 
           <main id="main-content" className="app-main" tabIndex={-1}>
             <Suspense fallback={<div className="view-loading" role="status">Opening your space…</div>}>

@@ -852,9 +852,9 @@ export default function PassageText({
                     type="button"
                     className="reader-translation reader-translation-btn"
                     onClick={() => setToolsOpen(true)}
-                    aria-label={`Translation ${translationLabel}. Change reading options.`}
+                    aria-label={`Change Bible translation. Current translation: ${translationLabel}.`}
                   >
-                    {translationLabel}
+                    {translationLabel} ▾
                   </button>
                 </h2>
               </div>

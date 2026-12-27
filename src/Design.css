@@ -173,3 +173,8 @@ textarea { line-height: 1.65; }
 dialog.verse-sheet { top: auto; margin: 0; color: var(--text); border: 1px solid var(--border); width: min(100%, 600px); max-height: 85dvh; overflow-y: auto; }
 dialog.verse-sheet::backdrop { background: var(--scrim); backdrop-filter: blur(3px); }
 .more-sheet { overflow-y: auto; }
+.app-translation-bar { padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.translation-picker { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 780px; margin-inline: auto; }
+.translation-picker > span { font-size: .75rem; color: var(--text-dim); flex-shrink: 0; }
+.translation-picker select { min-width: 0; max-width: 65%; min-height: 44px; border: 1px solid var(--border); border-radius: 10px; color: var(--accent); background: var(--surface-alt); padding: 8px 12px; font-size: .8rem; text-overflow: ellipsis; }
+@media (max-width: 420px) { .app-translation-bar { padding: 8px 18px; } .translation-picker { gap: 10px; } .translation-picker select { font-size: .72rem; padding-inline: 8px; } }
