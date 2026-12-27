@@ -204,7 +204,7 @@ export default function ProgressView({
         ) : (
           <label className="setting-row">
             <span className="setting-label">Start date</span>
-            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            <input type="date" value={startDate} onChange={(e) => e.target.value && setStartDate(e.target.value)} />
           </label>
         )}
 

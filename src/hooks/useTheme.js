@@ -6,23 +6,19 @@ const systemPrefersDark = () =>
   window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 function themeColorFor(dark) {
-  const pregnancy = document.documentElement.getAttribute('data-plan') === 'pregnancy';
-  if (pregnancy) return dark ? '#1a1216' : '#c45c7a';
-  // Match YouVersion-style browser chrome: brand red in light, near-black in dark.
-  return dark ? '#0c0c0e' : '#c8102e';
+  return dark ? '#000000' : '#f5f5f7';
 }
 
 function apply(pref) {
   const dark = pref === 'dark' || (pref === 'system' && systemPrefersDark());
   document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   // Keep the mobile browser chrome in step with the page.
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', themeColorFor(dark));
+  document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute('content', themeColorFor(dark)));
 }
 
 /** Theme preference: follow the system, or pin light/dark. */
 export function useTheme() {
-  const [pref, setPref] = useState(() => localStorage.getItem(KEY) || 'system');
+  const [pref, setPref] = useState(() => { const value = localStorage.getItem(KEY); return ['light', 'dark', 'system'].includes(value) ? value : 'system'; });
 
   useEffect(() => {
     apply(pref);
@@ -35,6 +31,20 @@ export function useTheme() {
     return () => mq.removeEventListener('change', onChange);
   }, [pref]);
 
+  useEffect(() => {
+    const update = () => setPref(localStorage.getItem(KEY) || 'system');
+    window.addEventListener('bible-theme-change', update);
+    return () => window.removeEventListener('bible-theme-change', update);
+  }, []);
+
+  const changePref = useCallback((next) => {
+    if (!['light', 'dark', 'system'].includes(next)) return;
+    localStorage.setItem(KEY, next);
+    setPref(next);
+    apply(next);
+    window.dispatchEvent(new Event('bible-theme-change'));
+  }, []);
+
   // Refresh browser chrome when the reading plan switches (pink vs navy).
   useEffect(() => {
     const onPlan = () => apply(pref);
@@ -46,8 +56,9 @@ export function useTheme() {
 
   /** Cycle light → dark → system. */
   const cycle = useCallback(() => {
-    setPref((p) => (p === 'light' ? 'dark' : p === 'dark' ? 'system' : 'light'));
-  }, []);
+    const current = localStorage.getItem(KEY) || 'system';
+    changePref(current === 'light' ? 'dark' : current === 'dark' ? 'system' : 'light');
+  }, [changePref]);
 
-  return { pref, setPref, isDark, cycle };
+  return { pref, setPref: changePref, isDark, cycle };
 }

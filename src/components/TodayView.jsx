@@ -5,6 +5,7 @@ import { prayerForDay } from '../data/prayers';
 import { pregnancyStageForDay } from '../data/pregnancyStages';
 import { pregnancyDayFromDueDate, pregnancyWeekFromDueDate } from '../data/pregnancyDates';
 import { computeStreak } from '../data/streaks';
+import { BOOKS } from '../data/books';
 
 export default function TodayView({
   plan,
@@ -15,9 +16,13 @@ export default function TodayView({
   isDone,
   toggle,
   onOpenReading,
+  onResumeReading,
 }) {
   const [selectedDay, setSelectedDay] = useState(currentDay);
   const [expandedId, setExpandedId] = useState(null);
+  const [lastRead] = useState(() => {
+    try { const last = JSON.parse(localStorage.getItem('bible-plan-last-read')); const meta = BOOKS.find(b => b.name === last?.book); return meta && Number.isInteger(last.chapter) && last.chapter > 0 && last.chapter <= meta.chapters ? last : null; } catch { return null; }
+  });
 
   const streak = computeStreak(plan, isDone, currentDay, {
     trackBehind: planMeta?.id !== 'pregnancy',
@@ -62,6 +67,7 @@ export default function TodayView({
 
   return (
     <div className="today-view">
+      <div className="today-intro"><div><span className="eyebrow">YOUR DAILY MOMENT</span><h2>A moment in the Word.</h2><p>Read slowly. Reflect deeply. Grow every day.</p></div><div className="today-intro-mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M24 13c-5-4-11-4-17-3v25c7-1 12 0 17 4 5-4 10-5 17-4V10c-6-1-12-1-17 3ZM24 13v26M12 17h7M12 23h7M29 17h7M29 23h7"/></svg></div></div>
       {/* Mini week view: the whole week at a glance, tap to move between days. */}
       <div className="week-strip" role="tablist" aria-label={`Week ${week}`}>
         {weekDays.map((d) => {
@@ -72,6 +78,16 @@ export default function TodayView({
               type="button"
               role="tab"
               aria-selected={d.day === selectedDay}
+              aria-label={dd.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+              tabIndex={d.day === selectedDay ? 0 : -1}
+              onKeyDown={(e) => {
+                if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+                e.preventDefault();
+                const index = weekDays.findIndex(day => day.day === d.day);
+                const nextIndex = e.key === 'Home' ? 0 : e.key === 'End' ? weekDays.length - 1 : (index + (e.key === 'ArrowRight' ? 1 : -1) + weekDays.length) % weekDays.length;
+                setSelectedDay(weekDays[nextIndex].day); setExpandedId(null);
+                e.currentTarget.parentElement.querySelectorAll('[role="tab"]')[nextIndex]?.focus();
+              }}
               className={[
                 'strip-day',
                 d.day === selectedDay ? 'selected' : '',
@@ -128,6 +144,7 @@ export default function TodayView({
         )}
       </div>
 
+      {lastRead && onResumeReading && <button className="resume-shortcut" type="button" onClick={() => onResumeReading({ ...lastRead, fullscreen: true, returnTab: 'today' })}><span className="resume-icon" aria-hidden="true">↗</span><span><small>Pick up where you left off</small><strong>{lastRead.book} {lastRead.chapter}</strong></span><span aria-hidden="true">›</span></button>}
       <div className="today-hero">
         <span className="eyebrow">
           {isToday ? 'Today' : date.toLocaleDateString(undefined, { weekday: 'long' })} · Week {week}
@@ -142,7 +159,7 @@ export default function TodayView({
           <div className="progress-bar-outer">
             <div
               className="progress-bar-inner"
-              style={{ width: `${Math.round((doneCount / total) * 100)}%` }}
+              style={{ width: `${Math.round((doneCount / (total || 1)) * 100)}%` }}
             />
           </div>
           <span className="hero-progress-label">
@@ -172,6 +189,7 @@ export default function TodayView({
         )}
       </div>
 
+      <div className="reading-section-head"><h3>Daily readings</h3><span>{doneCount} of {total} complete</span></div>
       <ul className="reading-list card-list">
         {dayData.readings.map((reading) => (
           <ReadingRow

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 
 const KEY = 'bible-plan-reader-prefs';
 
@@ -12,6 +12,9 @@ export const READER_TRANSLATIONS = [
 
 const SIZE_STEPS = [0.95, 1.05, 1.125, 1.25, 1.4];
 const DEFAULT = { translationId: 'ENGWEBP', fontSize: 1.125 };
+let cachedRaw;
+let memoryOnly = false;
+let cachedPrefs = DEFAULT;
 
 function load() {
   try {
@@ -29,6 +32,19 @@ function load() {
   }
 }
 
+function getSnapshot() {
+  if (memoryOnly) return cachedPrefs;
+  let raw;
+  try { raw = localStorage.getItem(KEY); } catch { return cachedPrefs; }
+  if (raw !== cachedRaw) { cachedRaw = raw; cachedPrefs = load(); }
+  return cachedPrefs;
+}
+function subscribe(callback) {
+  window.addEventListener('bible-reader-prefs', callback);
+  window.addEventListener('storage', callback);
+  return () => { window.removeEventListener('bible-reader-prefs', callback); window.removeEventListener('storage', callback); };
+}
+
 function applyFontSize(size) {
   document.documentElement.style.setProperty('--reader-size', `${size}rem`);
 }
@@ -38,17 +54,24 @@ function applyFontSize(size) {
  * Kept out of DataProvider so they stay device-local and instant.
  */
 export function useReaderPrefs() {
-  const [prefs, setPrefs] = useState(load);
+  const prefs = useSyncExternalStore(subscribe, getSnapshot, () => DEFAULT);
+  const setPrefs = useCallback((update) => {
+    const next = update(getSnapshot());
+    cachedPrefs = next;
+    cachedRaw = JSON.stringify(next);
+    try { localStorage.setItem(KEY, cachedRaw); memoryOnly = false; } catch { memoryOnly = true; }
+    window.dispatchEvent(new Event('bible-reader-prefs'));
+  }, []);
 
   useEffect(() => {
     applyFontSize(prefs.fontSize);
-    localStorage.setItem(KEY, JSON.stringify(prefs));
+
   }, [prefs]);
 
   const setTranslationId = useCallback((translationId) => {
     if (!READER_TRANSLATIONS.some((t) => t.id === translationId)) return;
     setPrefs((p) => ({ ...p, translationId }));
-  }, []);
+  }, [setPrefs]);
 
   const bumpFont = useCallback((dir) => {
     setPrefs((p) => {
@@ -56,7 +79,7 @@ export function useReaderPrefs() {
       const next = SIZE_STEPS[Math.min(SIZE_STEPS.length - 1, Math.max(0, (i < 0 ? 2 : i) + dir))];
       return { ...p, fontSize: next };
     });
-  }, []);
+  }, [setPrefs]);
 
   const translation = useMemo(
     () => READER_TRANSLATIONS.find((t) => t.id === prefs.translationId) || READER_TRANSLATIONS[0],

@@ -30,4 +30,5 @@ export default [
       ],
     },
   },
+  { files: ['api/**/*.js', '**/*.test.js'], languageOptions: { globals: globals.node } },
 ]

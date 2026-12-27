@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 /** Primary chrome — Life Group is the app home. */
 const PRIMARY = [
+  { id: 'today', label: 'Today', shortLabel: 'Today', icon: <><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4M16 2v4M4 10h16M8 14h3"/></> },
   {
     id: 'lifegroup',
     label: 'Life Group',
@@ -28,17 +29,7 @@ const PRIMARY = [
 ];
 
 const MORE = [
-  {
-    id: 'today',
-    label: 'Today',
-    blurb: 'Personal daily reading',
-    icon: (
-      <>
-        <rect x="4" y="3.5" width="16" height="17" rx="2.5" />
-        <path d="M8 2.5v2.5M16 2.5v2.5M4 9h16" />
-      </>
-    ),
-  },
+  { id: 'settings', label: 'Settings', blurb: 'Appearance & backups', icon: <><path d="M3 7h18M3 17h18"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></> },
   {
     id: 'plan',
     label: 'Plan',
@@ -112,8 +103,9 @@ export default function BottomNav({ active, onChange, navSubtitle = 'Life Group'
     <>
       <nav className="app-nav" aria-label="Main">
         <div className="nav-brand">
-          <span className="brand-lockup">Piarulli</span>
-          <span className="brand-sub">{navSubtitle}</span>
+          <span className="brand-icon" aria-hidden="true"><TabIcon><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1ZM12 6v14"/></TabIcon></span>
+          <span className="brand-lockup">Piarulli Bible</span>
+          <span className="brand-sub">{navSubtitle === 'Life Group' ? 'A daily practice' : navSubtitle}</span>
         </div>
 
         <div className="nav-tabs">
@@ -135,6 +127,7 @@ export default function BottomNav({ active, onChange, navSubtitle = 'Life Group'
             </button>
           ))}
 
+          {MORE.map(item => <button key={item.id} type="button" className={`nav-tab desktop-secondary${active === item.id ? ' active' : ''}`} onClick={() => onChange(item.id)} aria-current={active === item.id ? 'page' : undefined}><TabIcon>{item.icon}</TabIcon><span>{item.label}</span></button>)}
           <button
             type="button"
             className={`nav-tab more-tab${moreActive || moreOpen ? ' active' : ''}`}

@@ -3,37 +3,38 @@
    * YouVersion / Life.Church Bible App–inspired system:
    * Inter for chrome, Source Serif 4 for scripture, signature brand red.
    */
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
   line-height: 1.5;
   font-weight: 400;
   color-scheme: light;
 
-  --font-ui: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-reader: 'Source Serif 4', 'Iowan Old Style', Palatino, Georgia, serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
+  --font-reader: 'Iowan Old Style', 'Source Serif 4', Palatino, Georgia, serif;
 
   /* Soft cool canvas — sleek Bible App glass + paper. */
-  --bg: #f7f7f8;
-  --bg-deep: #eef0f2;
+  --bg: #f5f5f7;
+  --bg-deep: #f5f5f7;
   --surface: #ffffff;
-  --surface-alt: #f3f4f6;
-  --surface-hover: #ebecef;
-  --border: #e8e8eb;
+  --surface-alt: #eeeef0;
+  --surface-hover: #e5e5ea;
+  --border: #dedee3;
   --border-strong: #d6d6db;
-  --text: #111114;
-  --text-dim: #6b6b76;
+  --text: #1d1d1f;
+  --text-dim: #6e6e73;
   --text-inverse: #ffffff;
 
   /* Signature YouVersion red — slightly richer for chrome. */
-  --accent: #d01230;
-  --accent-press: #a80e26;
-  --accent-soft: #ffe9ed;
-  --accent-wash: rgba(208, 18, 48, 0.14);
+  --accent: #0066cc;
+  --on-accent: #ffffff;
+  --accent-press: #0055ad;
+  --accent-soft: #eaf3ff;
+  --accent-wash: rgba(0, 102, 204, 0.14);
 
   --success: #0d9488;
   --success-soft: rgba(13, 148, 136, 0.12);
-  --danger: #d01230;
-  --danger-soft: rgba(208, 18, 48, 0.12);
-  --words-of-jesus: #d01230;
+  --danger: #c93429;
+  --danger-soft: rgba(0, 102, 204, 0.12);
+  --words-of-jesus: #b32d2e;
   --gold: #b45309;
   --gold-soft: rgba(180, 83, 9, 0.14);
   --teal: #0d9488;
@@ -41,7 +42,7 @@
 
   --surface-blur: rgba(255, 255, 255, 0.78);
   --check-border: #d6d6db;
-  --today-tint: #ffe9ed;
+  --today-tint: #eaf3ff;
   --scrim: rgba(17, 17, 20, 0.42);
   --shadow: rgba(17, 17, 20, 0.08);
   --shadow-lift: 0 10px 30px rgba(17, 17, 20, 0.07), 0 1px 2px rgba(17, 17, 20, 0.04);
@@ -76,35 +77,36 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0c0c0e;
+  --bg: #000000;
   --bg-deep: #000000;
-  --surface: #18181b;
-  --surface-alt: #27272a;
-  --surface-hover: #3f3f46;
-  --border: #3f3f46;
-  --border-strong: #52525b;
-  --text: #fafafa;
-  --text-dim: #a1a1aa;
-  --text-inverse: #18181b;
+  --surface: #1c1c1e;
+  --surface-alt: #2c2c2e;
+  --surface-hover: #38383a;
+  --border: #38383a;
+  --border-strong: #545458;
+  --text: #f5f5f7;
+  --text-dim: #a1a1a6;
+  --text-inverse: #1c1c1e;
 
-  --accent: #ff5a5f;
-  --accent-press: #ff7a7e;
-  --accent-soft: rgba(255, 90, 95, 0.16);
-  --accent-wash: rgba(255, 90, 95, 0.18);
+  --accent: #0a84ff;
+  --on-accent: #ffffff;
+  --accent-press: #409cff;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --accent-wash: rgba(10, 132, 255, 0.18);
 
   --success: #2dd4bf;
   --success-soft: rgba(45, 212, 191, 0.16);
-  --danger: #ff5a5f;
-  --danger-soft: rgba(255, 90, 95, 0.16);
-  --words-of-jesus: #ff7a7e;
+  --danger: #ff6961;
+  --danger-soft: rgba(10, 132, 255, 0.16);
+  --words-of-jesus: #ff8a80;
   --gold: #fbbf24;
   --gold-soft: rgba(251, 191, 36, 0.16);
   --teal: #2dd4bf;
   --teal-soft: rgba(45, 212, 191, 0.14);
 
   --surface-blur: rgba(18, 18, 20, 0.78);
-  --check-border: #52525b;
-  --today-tint: #2a1518;
+  --check-border: #545458;
+  --today-tint: #10243c;
   --scrim: rgba(0, 0, 0, 0.62);
   --shadow: rgba(0, 0, 0, 0.5);
   --shadow-lift: 0 14px 36px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.28);
@@ -114,44 +116,6 @@
   --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
 }
 
-/* Pregnancy plan — soft rose while keeping the Bible App structure. */
-:root[data-plan='pregnancy'] {
-  --bg: #faf4f6;
-  --bg-deep: #f3e8ec;
-  --surface: #fff9fb;
-  --surface-alt: #f7ecef;
-  --surface-hover: #efdde3;
-  --border: #e4d0d6;
-  --border-strong: #d0b4bd;
-  --accent: #c45c7a;
-  --accent-press: #a84866;
-  --accent-soft: #f8e6ec;
-  --accent-wash: rgba(196, 92, 122, 0.14);
-  --today-tint: #f8e8ee;
-  --surface-blur: rgba(250, 244, 246, 0.88);
-  --gold: #b8876a;
-  --gold-soft: rgba(184, 135, 106, 0.16);
-  --words-of-jesus: #c45c7a;
-}
-
-:root[data-plan='pregnancy'][data-theme='dark'] {
-  --bg: #1a1216;
-  --bg-deep: #140e11;
-  --surface: #24181d;
-  --surface-alt: #2e1f26;
-  --surface-hover: #3a2831;
-  --border: #4a3540;
-  --border-strong: #5e4451;
-  --accent: #e8a0b4;
-  --accent-press: #f0b8c6;
-  --accent-soft: rgba(232, 160, 180, 0.16);
-  --accent-wash: rgba(232, 160, 180, 0.18);
-  --today-tint: #2a1c22;
-  --surface-blur: rgba(26, 18, 22, 0.88);
-  --gold: #d4a88a;
-  --gold-soft: rgba(212, 168, 138, 0.18);
-  --words-of-jesus: #f0b8c6;
-}
 
 * {
   box-sizing: border-box;
@@ -327,3 +291,8 @@ select:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep every plan on the same neutral Apple-inspired canvas. */
+body { background-image: none; }
+body::before { display: none; }
+:root { --muted: var(--text-dim); }

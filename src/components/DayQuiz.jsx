@@ -34,11 +34,11 @@ export default function DayQuiz({ day, readings }) {
   );
   const labels = useMemo(() => readings.map((r) => r.label).join(' · '), [readings]);
 
-  const [parts, setParts] = useState(null);
+  const [, setParts] = useState(null);
   const [questions, setQuestions] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [source, setSource] = useState(null); // 'ai' | 'local'
+  const [, setSource] = useState(null); // 'ai' | 'local'
 
   const [started, setStarted] = useState(false);
   const [reflecting, setReflecting] = useState(false);

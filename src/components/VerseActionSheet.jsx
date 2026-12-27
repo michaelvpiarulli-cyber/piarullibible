@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HIGHLIGHT_COLORS } from '../hooks/useAnnotations';
 
@@ -30,6 +30,13 @@ export default function VerseActionSheet({
   onOpenPassage,
   onClose,
 }) {
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const previous = document.activeElement;
+    dialog.showModal();
+    return () => { dialog.close(); previous?.focus(); };
+  }, []);
   const [noteOpen, setNoteOpen] = useState(Boolean(note));
   const [draft, setDraft] = useState(note || '');
 
@@ -58,8 +65,7 @@ export default function VerseActionSheet({
   // (html.study-expanded hides .app with visibility: hidden).
   return createPortal(
     <>
-      <div className="sheet-scrim" onClick={onClose} />
-      <div className="verse-sheet" role="dialog" aria-modal="true" aria-label={`Actions for ${verse.id}`}>
+      <dialog ref={dialogRef} className="verse-sheet" aria-label={`Actions for ${verse.id}`} onCancel={e => { e.preventDefault(); onClose(); }}>
         <div className="sheet-grabber" />
 
         <div className="sheet-head">
@@ -104,6 +110,7 @@ export default function VerseActionSheet({
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Write a note…"
+              aria-label="Verse note"
               rows={4}
               autoFocus
             />
@@ -186,7 +193,7 @@ export default function VerseActionSheet({
             </div>
           </div>
         )}
-      </div>
+      </dialog>
     </>,
     document.body
   );

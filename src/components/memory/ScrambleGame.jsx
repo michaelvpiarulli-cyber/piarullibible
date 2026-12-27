@@ -17,7 +17,7 @@ export default function ScrambleGame({ verse, onGrade, onExit }) {
     return out;
   }, [all]);
 
-  const target = chunks[chunkIdx] || [];
+  const target = useMemo(() => chunks[chunkIdx] || [], [chunks, chunkIdx]);
   const seed = useMemo(
     () => verse.ref.split('').reduce((a, c) => a + c.charCodeAt(0), chunkIdx * 31 + 7),
     [verse.ref, chunkIdx]

@@ -23,7 +23,7 @@ const SECTION_KEY = 'bible-plan-lifegroup-section';
 const SECTIONS = [
   { id: 'study', label: 'Reading plan' },
   { id: 'prayer', label: 'Prayer requests' },
-  { id: 'groups', label: 'Groups' },
+  { id: 'groups', label: 'Read together' },
 ];
 
 function loadNotes() {
@@ -213,8 +213,8 @@ export default function LifegroupView({ onOpenPassage, myStats, totalDays = 364 
       <div className="lifegroup-view">
         <SectionSwitch section={section} onChange={setSection} />
         <header className="lifegroup-section-intro">
-          <h2>Your groups</h2>
-          <p>Create or join life groups to share reading progress and cheer each other on.</p>
+          <h2>Better together.</h2>
+          <p>A simple rhythm for meaningful conversations around Scripture.</p>
         </header>
         <GroupView myStats={myStats} totalDays={totalDays} />
       </div>

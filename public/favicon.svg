@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="10" fill="#f1f1ef"/>
-  <text x="32" y="45" text-anchor="middle"
-        font-family="Kalam, 'Brush Script MT', cursive"
-        font-size="42" font-weight="700" fill="#3e5782">P</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" fill="none"><rect width="180" height="180" rx="40" fill="#0066cc"/><path d="M90 57c-14-10-31-11-48-7v72c18-4 34-2 48 9 14-11 30-13 48-9V50c-17-4-34-3-48 7ZM90 57v74" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 72c8-1 15 0 22 3M55 88c8-1 15 0 22 3M103 75c7-3 14-4 22-3M103 91c7-3 14-4 22-3" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>

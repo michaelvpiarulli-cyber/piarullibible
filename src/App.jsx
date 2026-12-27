@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import './App.css';
+import './Design.css';
 import { buildPlanById, DEFAULT_PLAN_ID, getPlanMeta, groupIntoWeeks } from './data/plans';
 import { useProgress } from './hooks/useProgress';
 import { usePlanStart } from './hooks/usePlanStart';
@@ -11,16 +12,16 @@ import TodayView from './components/TodayView';
 import WeekCard from './components/WeekCard';
 import NotesView from './components/NotesView';
 import JournalView from './components/JournalView';
-import MemorizeView from './components/MemorizeView';
-import SermonView from './components/SermonView';
+const MemorizeView = lazy(() => import('./components/MemorizeView'));
+const SermonView = lazy(() => import('./components/SermonView'));
 import ReadView from './components/ReadView';
 import ExamenView from './components/ExamenView';
 import RuleView from './components/RuleView';
-import YearReview from './components/YearReview';
+const YearReview = lazy(() => import('./components/YearReview'));
 import ProgressView from './components/ProgressView';
-import LifegroupView from './components/LifegroupView';
+const LifegroupView = lazy(() => import('./components/LifegroupView'));
 import VerseActionSheet from './components/VerseActionSheet';
-import AccountMenu from './components/AccountMenu';
+const SettingsView = lazy(() => import('./components/SettingsView'));
 import ThemeToggle from './components/ThemeToggle';
 import PregnancySetup from './components/PregnancySetup';
 import { computeStreak } from './data/streaks';
@@ -34,6 +35,7 @@ const TITLES = {
   notes: 'Notes',
   lifegroup: 'Life Group',
   progress: 'Progress',
+  settings: 'Settings',
 };
 
 /* The Prayer tab holds the daily spiritual practices. */
@@ -75,7 +77,7 @@ function App() {
   );
   const currentWeek = plan[currentDay - 1]?.week ?? Math.ceil(currentDay / 7);
   const { highlights, notes, setHighlight, setNote } = useAnnotations();
-  const [tab, setTab] = useState('lifegroup');
+  const [tab, setTab] = useState('today');
   const [noteSection, setNoteSection] = useState('sermons');
   const [prayerSection, setPrayerSection] = useState('journal');
   const [progressSection, setProgressSection] = useState('stats');
@@ -160,22 +162,25 @@ function App() {
   return (
     <AnnotationsProvider value={annotations}>
       <div className="app">
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <BottomNav active={tab} onChange={setTab} navSubtitle="Life Group" />
 
         <div className="app-body">
           <header className="app-bar">
             <div className="app-bar-brand">
-              <span className="brand-lockup">Piarulli</span>
+              <span className="app-wordmark">Piarulli Bible</span>
               <h1>{TITLES[tab]}</h1>
             </div>
             <div className="app-bar-actions">
               <ThemeToggle />
-              <AccountMenu />
+              <button type="button" className="theme-toggle" aria-label="Settings" onClick={() => setTab('settings')} title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3" fill="var(--bg)"/><circle cx="15" cy="17" r="3" fill="var(--bg)"/></svg></button>
             </div>
           </header>
 
-          <main className="app-main">
+          <main id="main-content" className="app-main" tabIndex={-1}>
+            <Suspense fallback={<div className="view-loading" role="status">Opening your space…</div>}>
             <div className="view-pane" key={`${tab}-${planId}`}>
+              {tab === 'settings' && <SettingsView />}
               {tab === 'today' && (
                 <TodayView
                   plan={plan}
@@ -186,6 +191,7 @@ function App() {
                   isDone={isDone}
                   toggle={toggle}
                   onOpenReading={(reading) => openReading(reading, 'today')}
+                  onResumeReading={openPassage}
                 />
               )}
 
@@ -328,6 +334,7 @@ function App() {
                 </>
               )}
             </div>
+            </Suspense>
           </main>
         </div>
 

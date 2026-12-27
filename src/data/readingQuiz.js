@@ -37,11 +37,6 @@ function shuffle(list, rand) {
   return out;
 }
 
-function pick(list, rand) {
-  if (!list.length) return null;
-  return list[Math.floor(rand() * list.length)];
-}
-
 function refLabel(v) {
   return `${v.book} ${v.chapter}:${v.number}`;
 }

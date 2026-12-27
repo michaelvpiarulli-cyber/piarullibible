@@ -14,7 +14,6 @@ import {
 export default function PregnancySetup({
   initialDueDate = '',
   preserveStart = false,
-  existingStartDate = '',
   onSave,
   onCancel,
 }) {
