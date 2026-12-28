@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/instrument-serif": "6.0.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/kalam": "^5.3.0",
     "@fontsource/karla": "^5.3.0",

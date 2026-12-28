@@ -1,6 +1,17 @@
-/**
- * Account-free edition. Local storage keys stay unchanged, and remote account
- * data is left intact. No session restoration or background auth requests run.
- */
-export const isSupabaseConfigured = false;
-export const supabase = null;
+import { createClient } from "@supabase/supabase-js";
+const url =
+  import.meta.env.VITE_SUPABASE_URL ||
+  "https://satiltslftjqiktjwehr.supabase.co";
+const key =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  "sb_publishable_yZQPUJe2fKVTnUzZGdnz3g_81-Ox5dq";
+export const isSupabaseConfigured = Boolean(url && key);
+export const supabase = isSupabaseConfigured
+  ? createClient(url, key, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+  : null;

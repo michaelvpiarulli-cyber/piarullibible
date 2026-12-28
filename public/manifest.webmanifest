@@ -1,13 +1,17 @@
 {
-  "name": "Piarulli Bible",
+  "name": "Piarulli \u2014 Life, intentionally.",
   "short_name": "Piarulli",
-  "description": "Daily Scripture, thoughtful study, and personal reflection. No account needed.",
+  "description": "Your personal space for habits, goals, thoughts, and voice journaling.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f5f5f7",
-  "theme_color": "#0066cc",
-  "categories": ["books", "education", "lifestyle"],
+  "background_color": "#101211",
+  "theme_color": "#101211",
+  "categories": [
+    "books",
+    "education",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/apple-touch-icon.svg",
