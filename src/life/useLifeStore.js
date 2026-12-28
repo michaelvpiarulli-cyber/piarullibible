@@ -4,12 +4,8 @@ import { mergeRecords } from "./model";
 const cacheKey = (id) => `piarulli-life:${id}`;
 function readCache(id) {
   try {
-    return (
-      JSON.parse(localStorage.getItem(cacheKey(id))) || {
-        items: [],
-        pending: [],
-      }
-    );
+    const value = JSON.parse(localStorage.getItem(cacheKey(id)));
+    return { items: Array.isArray(value?.items) ? value.items : [], pending: Array.isArray(value?.pending) ? value.pending : [] };
   } catch {
     return { items: [], pending: [] };
   }
@@ -21,6 +17,7 @@ export function useLifeStore(user, preview = false) {
   const [error, setError] = useState("");
   const state = useRef({ items, pending });
   state.current = { items, pending };
+  const cachePersisted = useRef(true);
   const busy = useRef(false),
     active = useRef(true);
   const commit = useCallback(
@@ -33,7 +30,9 @@ export function useLifeStore(user, preview = false) {
           cacheKey(user.id),
           JSON.stringify({ items: nextItems, pending: nextPending }),
         );
+        cachePersisted.current = true;
       } catch {
+        cachePersisted.current = false;
         setError(
           "Device storage is full. Keep this page open until your changes sync.",
         );
@@ -76,13 +75,13 @@ export function useLifeStore(user, preview = false) {
         ),
         state.current.pending,
       );
-      setStatus("synced");
+      setStatus(state.current.pending.length ? "syncing" : "synced");
       setError("");
     } catch (err) {
       if (active.current) {
         setStatus("offline");
         setError(
-          err.code === "PGRST205" || err.code === "42P01"
+          !cachePersisted.current ? "Device storage is full. Keep this page open until your changes sync." : err.code === "PGRST205" || err.code === "42P01"
             ? "Your database setup needs to finish. Changes are kept on this device until it is ready."
             : "Changes are saved on this device. Sync will retry when your connection returns.",
         );

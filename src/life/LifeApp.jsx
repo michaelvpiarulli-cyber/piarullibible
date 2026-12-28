@@ -210,7 +210,7 @@ function Workspace({ user, preview, signOut, appearance, setAppearance }) {
                   : store.status === "syncing"
                     ? `Saving${store.pending ? ` ${store.pending}` : ""}…`
                     : store.status === "offline"
-                      ? "Saved locally"
+                      ? "Sync pending"
                       : "Connecting"}
             </span>
             <button

@@ -22,14 +22,17 @@ function init() {
     notify();
     return;
   }
+  const startupTimeout = setTimeout(() => { if (loading) { loading = false; notify(); } }, 10000);
   supabase.auth
     .getSession()
     .then(({ data }) => {
+      clearTimeout(startupTimeout);
       current = data.session;
       loading = false;
       notify();
     })
     .catch(() => {
+      clearTimeout(startupTimeout);
       loading = false;
       notify();
     });
